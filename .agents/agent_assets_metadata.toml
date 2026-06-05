@@ -6,3 +6,27 @@ id = "y854Ypmc2T9IT-TR5AaHC"
 uri = "file://fixmate-project.tar.gz"
 type = "unspecified"
 title = "FixMate - كود المشروع كامل"
+
+[[outputs]]
+id = "DL5mXdecnE57e05SsutqK"
+uri = "file://fixmate-part1-frontend.tar.gz"
+type = "unspecified"
+title = "الجزء 1 - الواجهة الأمامية (Frontend)"
+
+[[outputs]]
+id = "aPBGGs5rt9CVfhhEQ0nwD"
+uri = "file://fixmate-part2-backend.tar.gz"
+type = "unspecified"
+title = "الجزء 2 - الخادم (Backend API)"
+
+[[outputs]]
+id = "JkcVmH833LiwGMoLrAGsu"
+uri = "file://fixmate-part3-lib.tar.gz"
+type = "unspecified"
+title = "الجزء 3 - المكتبات والسكريبتات (Lib + Scripts)"
+
+[[outputs]]
+id = "XLLS6fmquOCjqnATpfx4p"
+uri = "file://fixmate-part4-config.tar.gz"
+type = "unspecified"
+title = "الجزء 4 - ملفات الإعداد (Config)"
