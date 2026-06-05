@@ -1,0 +1,3 @@
+- [Arabic RTL React apps](arabic-rtl-apps.md) — Google Fonts @import must be first line in index.css; set lang="ar" dir="rtl" on html element
+- [bcryptjs catalog](bcryptjs-catalog.md) — bcryptjs is NOT in the pnpm workspace catalog; use direct version "^3.0.3" in package.json dependencies
+- [Nested Express routers with mergeParams](nested-routers-mergeparams.md) — nested routers for routes like /requests/:requestId/quotes need mergeParams: true to access parent params

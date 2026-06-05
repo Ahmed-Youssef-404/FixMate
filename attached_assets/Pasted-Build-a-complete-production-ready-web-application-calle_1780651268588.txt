@@ -1,0 +1,245 @@
+Build a complete production-ready web application called **FixMate** (Arabic-first platform).
+
+This is a **home services marketplace for Arabic users** (Egypt and the Middle East), so the entire platform must be **Arabic by default (RTL direction)** with optional English support.
+
+---
+
+TECH STACK
+
+* Frontend: React.js + TypeScript
+* Backend: Node.js + Express.js
+* Database: PostgreSQL
+* ORM: Prisma
+* Authentication: JWT + bcrypt
+* Styling: Tailwind CSS
+* Real-time: Socket.IO
+* File Upload: Cloudinary
+* Maps: Google Maps API
+
+---
+
+LANGUAGE & UI REQUIREMENTS (VERY IMPORTANT)
+
+* The entire UI must be **Arabic by default**
+* Layout direction must be **RTL (Right To Left)**
+* All menus, buttons, forms, dashboards, and labels must be in Arabic
+* English is secondary and optional (language switch feature)
+* Dates and numbers should follow Arabic-friendly formatting
+* Error messages must be in Arabic
+* Notifications must be in Arabic
+* Emails (system emails) should be in Arabic first
+
+Examples:
+
+* Login → "تسجيل الدخول"
+* Register → "إنشاء حساب"
+* Request Service → "طلب خدمة"
+* Technician → "فني"
+* Price Quote → "عرض سعر"
+* Ratings → "التقييمات"
+
+---
+
+PROJECT IDEA
+
+A platform that connects customers with trusted home service technicians in Arabic-speaking countries.
+
+Users can browse categories, view technicians, request services, compare price offers, and book technicians.
+
+---
+
+SERVICE CATEGORIES (Arabic UI)
+
+* السباكة
+* الكهرباء
+* التكييف
+* النجارة
+* الدهانات
+* صيانة الأجهزة
+* تركيب الستالايت
+* الإنترنت والشبكات
+* الأمن والكاميرات
+* أعمال المنزل العامة
+* خدمات أخرى
+
+---
+
+HOMEPAGE (Arabic Design)
+
+The homepage must be modern and fully Arabic RTL.
+
+Sections:
+
+1. قسم البحث الرئيسي
+
+* "ابحث عن فني الآن"
+* اختيار الخدمة + المدينة
+
+2. الأقسام
+
+* بطاقات كبيرة لكل خدمة (سباكة - كهرباء - إلخ)
+
+3. أفضل الفنيين
+
+* تقييم + عدد الأعمال + السعر
+
+4. كيف يعمل الموقع
+
+* اطلب الخدمة
+* استقبل عروض الأسعار
+* اختر الفني المناسب
+* قيّم الخدمة
+
+5. آراء العملاء
+
+6. إحصائيات المنصة
+
+7. الأسئلة الشائعة
+
+---
+
+CATEGORY PAGE (IMPORTANT)
+
+Example: السباكة
+
+When user opens category page:
+
+Show:
+
+* قائمة السباكين
+* الاسم
+* التقييم ⭐
+* عدد الأعمال
+* سنوات الخبرة
+* السعر المبدئي
+* الحالة (متاح / غير متاح)
+* زر "عرض الملف الشخصي"
+* زر "طلب خدمة"
+
+Filters:
+
+* الأعلى تقييمًا
+* الأرخص سعرًا
+* الأقرب
+* الأكثر خبرة
+
+---
+
+TECHNICIAN PROFILE (Arabic)
+
+Profile must include:
+
+* الاسم
+* الصورة
+* التخصص
+* سنوات الخبرة
+* التقييم العام
+* عدد التقييمات
+* عدد الأعمال المنجزة
+* نبذة عنه
+* معرض أعمال
+* شهادات
+* المناطق التي يغطيها
+* زر "طلب خدمة"
+* زر "محادثة"
+
+---
+
+QUOTATION SYSTEM (CORE FEATURE)
+
+When customer requests a service:
+
+* الفنيين يرسلوا عروض أسعار
+
+Each offer contains:
+
+* سعر الكشف
+* سعر الإصلاح المتوقع
+* وقت الوصول
+* مدة العمل
+* ملاحظات
+
+Customer can:
+
+* مقارنة العروض
+* اختيار أفضل عرض
+* التفاوض داخل شات مباشر
+
+Statuses:
+
+* قيد الانتظار
+* يتم التفاوض
+* تم القبول
+* مرفوض
+* منتهي
+
+---
+
+REAL-TIME FEATURES
+
+* محادثة مباشرة بين العميل والفني
+* إشعارات فورية
+* تحديث حالة الطلب
+* تحديث عروض الأسعار
+
+---
+
+ADMIN DASHBOARD (Arabic)
+
+* إدارة المستخدمين
+* إدارة الفنيين
+* توثيق الفنيين
+* إدارة الطلبات
+* متابعة الأرباح
+* إدارة التقييمات
+* إدارة الأقسام
+* تقارير المنصة
+
+---
+
+AI SYSTEM
+
+* ترشيح الفنيين الأفضل حسب:
+
+  * التقييم
+  * القرب
+  * السعر
+  * سرعة الاستجابة
+
+---
+
+MAP FEATURES
+
+* تحديد الموقع على الخريطة
+* حساب المسافة
+* عرض الفنيين الأقرب
+
+---
+
+SECURITY
+
+* JWT Authentication
+* حماية البيانات
+* تشفير كلمات المرور
+* صلاحيات حسب الدور
+
+---
+
+DELIVERABLES
+
+Generate:
+
+* Full React Frontend (Arabic RTL)
+* Full Node.js Backend
+* PostgreSQL Database
+* Prisma Schema
+* Admin Dashboard (Arabic)
+* Technician Dashboard (Arabic)
+* Customer Dashboard (Arabic)
+* Real-time chat system
+* Quotation system
+* Category system
+* Profile system
+* Deployment ready project
+
+The final result must look like a **real Arabic startup platform ready for launch**, not a demo.

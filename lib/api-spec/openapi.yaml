@@ -3,20 +3,38 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FixMate - Home Services Marketplace API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: categories
+    description: Service categories
+  - name: technicians
+    description: Technician profiles
+  - name: requests
+    description: Service requests
+  - name: quotes
+    description: Price quotes / offers
+  - name: reviews
+    description: Customer reviews
+  - name: messages
+    description: Real-time chat messages
+  - name: stats
+    description: Platform statistics
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +42,548 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ────────────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── CATEGORIES ──────────────────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all service categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    get:
+      operationId: getCategory
+      tags: [categories]
+      summary: Get a single category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  # ─── TECHNICIANS ─────────────────────────────────────────────────────────────
+  /technicians:
+    get:
+      operationId: listTechnicians
+      tags: [technicians]
+      summary: List technicians with optional filters
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: integer
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [rating, price, experience, responseTime]
+        - name: available
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of technicians
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Technician"
+
+  /technicians/{id}:
+    get:
+      operationId: getTechnician
+      tags: [technicians]
+      summary: Get technician profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Technician profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TechnicianDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /technicians/top:
+    get:
+      operationId: listTopTechnicians
+      tags: [technicians]
+      summary: Get top-rated technicians for homepage
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Top technicians
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Technician"
+
+  # ─── SERVICE REQUESTS ────────────────────────────────────────────────────────
+  /requests:
+    get:
+      operationId: listRequests
+      tags: [requests]
+      summary: List service requests for current user
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, negotiating, accepted, rejected, completed, cancelled]
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [customer, technician]
+      responses:
+        "200":
+          description: List of requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceRequest"
+
+    post:
+      operationId: createRequest
+      tags: [requests]
+      summary: Create a new service request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+
+  /requests/{id}:
+    get:
+      operationId: getRequest
+      tags: [requests]
+      summary: Get a service request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Service request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    patch:
+      operationId: updateRequest
+      tags: [requests]
+      summary: Update service request status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+
+  # ─── QUOTES ──────────────────────────────────────────────────────────────────
+  /requests/{requestId}/quotes:
+    get:
+      operationId: listQuotes
+      tags: [quotes]
+      summary: List quotes for a service request
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of quotes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quote"
+
+    post:
+      operationId: createQuote
+      tags: [quotes]
+      summary: Technician submits a quote
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteInput"
+      responses:
+        "201":
+          description: Quote created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /quotes/{id}/accept:
+    post:
+      operationId: acceptQuote
+      tags: [quotes]
+      summary: Customer accepts a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /quotes/{id}/reject:
+    post:
+      operationId: rejectQuote
+      tags: [quotes]
+      summary: Customer rejects a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  # ─── REVIEWS ─────────────────────────────────────────────────────────────────
+  /technicians/{id}/reviews:
+    get:
+      operationId: listTechnicianReviews
+      tags: [reviews]
+      summary: Get reviews for a technician
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Customer leaves a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # ─── MESSAGES ────────────────────────────────────────────────────────────────
+  /requests/{requestId}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: Get chat messages for a service request
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a chat message
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # ─── PLATFORM STATS ──────────────────────────────────────────────────────────
+  /stats/platform:
+    get:
+      operationId: getPlatformStats
+      tags: [stats]
+      summary: Get platform-wide statistics for homepage
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /stats/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get dashboard stats for current user
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  # ─── ADMIN ───────────────────────────────────────────────────────────────────
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: Admin - list all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [customer, technician, admin]
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedUsers"
+
+  /admin/technicians/{id}/verify:
+    post:
+      operationId: adminVerifyTechnician
+      tags: [admin]
+      summary: Admin - verify a technician
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Technician"
+
+  /admin/requests:
+    get:
+      operationId: adminListRequests
+      tags: [admin]
+      summary: Admin - list all service requests
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedRequests"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +594,443 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # ─── AUTH ──────────────────────────────────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [name, email, password, phone, role]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [customer, technician]
+        city:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [customer, technician, admin]
+        avatarUrl:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    # ─── CATEGORY ──────────────────────────────────────────────────────────────
+    Category:
+      type: object
+      required: [id, nameAr, nameEn, icon, technicianCount]
+      properties:
+        id:
+          type: integer
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        icon:
+          type: string
+        description:
+          type: ["string", "null"]
+        technicianCount:
+          type: integer
+
+    # ─── TECHNICIAN ────────────────────────────────────────────────────────────
+    Technician:
+      type: object
+      required: [id, userId, name, categoryId, categoryNameAr, rating, reviewCount, jobCount, yearsOfExperience, basePricePerHour, isAvailable, isVerified, city]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        categoryId:
+          type: integer
+        categoryNameAr:
+          type: string
+        rating:
+          type: number
+          format: float
+        reviewCount:
+          type: integer
+        jobCount:
+          type: integer
+        yearsOfExperience:
+          type: integer
+        basePricePerHour:
+          type: number
+        isAvailable:
+          type: boolean
+        isVerified:
+          type: boolean
+        city:
+          type: string
+        bio:
+          type: ["string", "null"]
+        responseTimeMinutes:
+          type: ["integer", "null"]
+
+    TechnicianDetail:
+      type: object
+      required: [id, userId, name, categoryId, categoryNameAr, rating, reviewCount, jobCount, yearsOfExperience, basePricePerHour, isAvailable, isVerified, city]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        categoryId:
+          type: integer
+        categoryNameAr:
+          type: string
+        rating:
+          type: number
+          format: float
+        reviewCount:
+          type: integer
+        jobCount:
+          type: integer
+        yearsOfExperience:
+          type: integer
+        basePricePerHour:
+          type: number
+        isAvailable:
+          type: boolean
+        isVerified:
+          type: boolean
+        city:
+          type: string
+        bio:
+          type: ["string", "null"]
+        specialties:
+          type: array
+          items:
+            type: string
+        coverageAreas:
+          type: array
+          items:
+            type: string
+        portfolioImages:
+          type: array
+          items:
+            type: string
+        certifications:
+          type: array
+          items:
+            type: string
+        responseTimeMinutes:
+          type: ["integer", "null"]
+        recentReviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+
+    # ─── SERVICE REQUEST ───────────────────────────────────────────────────────
+    ServiceRequest:
+      type: object
+      required: [id, customerId, categoryId, categoryNameAr, title, description, city, status, createdAt]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        technicianId:
+          type: ["integer", "null"]
+        categoryId:
+          type: integer
+        categoryNameAr:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        address:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, negotiating, accepted, rejected, completed, cancelled]
+        preferredDate:
+          type: ["string", "null"]
+        images:
+          type: array
+          items:
+            type: string
+        quoteCount:
+          type: integer
+        acceptedQuote:
+          $ref: "#/components/schemas/Quote"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ServiceRequestInput:
+      type: object
+      required: [categoryId, title, description, city]
+      properties:
+        categoryId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        preferredDate:
+          type: string
+
+    ServiceRequestUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [cancelled, completed]
+
+    # ─── QUOTE ─────────────────────────────────────────────────────────────────
+    Quote:
+      type: object
+      required: [id, requestId, technicianId, technicianName, inspectionPrice, estimatedRepairPrice, estimatedArrivalHours, estimatedDurationHours, status, createdAt]
+      properties:
+        id:
+          type: integer
+        requestId:
+          type: integer
+        technicianId:
+          type: integer
+        technicianName:
+          type: string
+        technicianAvatarUrl:
+          type: ["string", "null"]
+        technicianRating:
+          type: number
+        inspectionPrice:
+          type: number
+        estimatedRepairPrice:
+          type: number
+        estimatedArrivalHours:
+          type: number
+        estimatedDurationHours:
+          type: number
+        notes:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, negotiating, accepted, rejected, expired]
+        createdAt:
+          type: string
+          format: date-time
+
+    QuoteInput:
+      type: object
+      required: [inspectionPrice, estimatedRepairPrice, estimatedArrivalHours, estimatedDurationHours]
+      properties:
+        inspectionPrice:
+          type: number
+        estimatedRepairPrice:
+          type: number
+        estimatedArrivalHours:
+          type: number
+        estimatedDurationHours:
+          type: number
+        notes:
+          type: string
+
+    # ─── REVIEW ────────────────────────────────────────────────────────────────
+    Review:
+      type: object
+      required: [id, technicianId, customerId, customerName, rating, createdAt]
+      properties:
+        id:
+          type: integer
+        technicianId:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        customerAvatarUrl:
+          type: ["string", "null"]
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ReviewInput:
+      type: object
+      required: [technicianId, requestId, rating]
+      properties:
+        technicianId:
+          type: integer
+        requestId:
+          type: integer
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+
+    # ─── MESSAGES ──────────────────────────────────────────────────────────────
+    Message:
+      type: object
+      required: [id, requestId, senderId, senderName, senderRole, content, createdAt]
+      properties:
+        id:
+          type: integer
+        requestId:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        senderRole:
+          type: string
+          enum: [customer, technician]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    # ─── STATS ─────────────────────────────────────────────────────────────────
+    PlatformStats:
+      type: object
+      required: [totalTechnicians, totalCustomers, totalCompletedJobs, totalCategories, avgRating, citiesCovered]
+      properties:
+        totalTechnicians:
+          type: integer
+        totalCustomers:
+          type: integer
+        totalCompletedJobs:
+          type: integer
+        totalCategories:
+          type: integer
+        avgRating:
+          type: number
+        citiesCovered:
+          type: integer
+
+    DashboardStats:
+      type: object
+      required: [totalRequests, pendingRequests, completedRequests, activeRequests]
+      properties:
+        totalRequests:
+          type: integer
+        pendingRequests:
+          type: integer
+        completedRequests:
+          type: integer
+        activeRequests:
+          type: integer
+        totalEarnings:
+          type: ["number", "null"]
+        avgRating:
+          type: ["number", "null"]
+        totalReviews:
+          type: ["integer", "null"]
+
+    # ─── ADMIN ─────────────────────────────────────────────────────────────────
+    PaginatedUsers:
+      type: object
+      required: [data, total, page, pageSize]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    PaginatedRequests:
+      type: object
+      required: [data, total, page, pageSize]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceRequest"
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer

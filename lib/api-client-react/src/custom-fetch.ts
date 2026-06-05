@@ -356,6 +356,16 @@ export async function customFetch<T = unknown>(
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
     }
+  } else if (!headers.has("authorization")) {
+    // Fallback: Read token from localStorage directly
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      if (token) {
+        headers.set("authorization", `Bearer ${token}`);
+      }
+    } catch (err) {
+      // ignore
+    }
   }
 
   const requestInfo = { method, url: resolveUrl(input) };

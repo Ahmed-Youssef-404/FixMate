@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FixMate - منصة الخدمات المنزلية"
+version = "1.0.0"
+id = "artifacts/fixmate"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22933
+
+[services.development]
+run = "pnpm --filter @workspace/fixmate run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fixmate", "run", "build" ]
+publicDir = "artifacts/fixmate/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22933"
+BASE_PATH = "/"
